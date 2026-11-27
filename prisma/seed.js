@@ -61,6 +61,7 @@ async function main() {
       title: t,
       position: idx + 1,
       durationMin: 10 + ((title.length + idx * 7) % 40),
+      rating: 1 + ((title.length * 3 + idx * 2) % 5), // 1–5
       content: `${title} — ${t} сэдвийн видео ба даалгавар.`,
     }));
     lessonCount += lessons.length;

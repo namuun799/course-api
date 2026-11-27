@@ -53,6 +53,7 @@ model Lesson {
   title       String
   position    Int
   durationMin Int
+  rating      Int // Хичээлийн үнэлгээ 1–5 (нэмэлт даалгавар)
   content     String?
   createdAt   DateTime @default(now())
 
