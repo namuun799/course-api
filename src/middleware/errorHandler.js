@@ -22,7 +22,9 @@ export function errorHandler(err, req, res, next) {
       const target = err.meta?.target;
       const fields = Array.isArray(target) ? target : [target].filter(Boolean);
       const body = { message: `Ийм утгатай бичлэг аль хэдийн байна (${fields.join(", ")})` };
-      if (fields.length === 1) body.field = fields[0];
+      // Нийлмэл unique (courseId, title) үед foreign key биш талбарыг заана
+      const field = fields.find((f) => !f.endsWith("Id")) ?? fields[0];
+      if (field) body.field = field;
       return res.status(409).json(body);
     }
     case "P2003":
@@ -31,6 +33,17 @@ export function errorHandler(err, req, res, next) {
     case "P2025":
       // update/delete хийх бичлэг олдсонгүй
       return res.status(404).json({ message: "Бичлэг олдсонгүй" });
+  }
+
+  // onDelete: Restrict зөрчигдөхөд PostgreSQL 23001 код буцаадаг. Prisma үүнийг
+  // тусгай кодгүй (UnknownRequestError) алдаагаар шиддэг тул мессежээр нь танина.
+  if (err.name === "PrismaClientUnknownRequestError" && /23001|RESTRICT/.test(err.message)) {
+    return res.status(409).json({ message: "Холбоотой бичлэг байгаа тул устгах боломжгүй" });
+  }
+
+  // Prisma-д буруу төрлийн утга очсон (хамгаалалтын давхарга)
+  if (err.name === "PrismaClientValidationError") {
+    return res.status(400).json({ message: "Буруу утга илгээсэн байна" });
   }
 
   console.error(err);
