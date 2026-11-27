@@ -1,5 +1,8 @@
 import "dotenv/config";
 import express from "express";
+import fs from "node:fs";
+import YAML from "yaml";
+import swaggerUi from "swagger-ui-express";
 
 import { logger } from "./middleware/logger.js";
 import { notFound } from "./middleware/notFound.js";
@@ -10,11 +13,16 @@ import instructorsRouter from "./routes/instructors.routes.js";
 import coursesRouter from "./routes/courses.routes.js";
 import lessonsRouter from "./routes/lessons.routes.js";
 
+// Swagger баримт: openapi.yaml-г уншиж /docs дээр харуулна
+const spec = YAML.parse(fs.readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8"));
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(logger);
 app.use(express.json());
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(spec));
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
