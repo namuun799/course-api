@@ -34,6 +34,11 @@ app.use("/lessons", lessonsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+// Express 5 нь listen-ий алдааг (жишээ нь порт эзэлсэн) callback-д дамжуулдаг
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(`Сервер асаж чадсангүй: ${err.code === "EADDRINUSE" ? `${PORT} порт өөр програмд эзлэгдсэн байна` : err.message}`);
+    process.exit(1);
+  }
   console.log(`Server: http://localhost:${PORT}`);
 });
