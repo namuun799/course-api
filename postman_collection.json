@@ -782,7 +782,7 @@
           }
         },
         {
-          "name": "Нэг курс",
+          "name": "Нэг курс (avgRating-тэй)",
           "event": [
             {
               "listen": "test",
@@ -805,6 +805,72 @@
               "path": [
                 "courses",
                 "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Нэмэлт: ?minRating=4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses?minRating=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "minRating",
+                  "value": "4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[400] minRating=6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses?minRating=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "minRating",
+                  "value": "6"
+                }
               ]
             }
           }
@@ -1249,7 +1315,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Оршил\",\n  \"position\": 1,\n  \"durationMin\": 15,\n  \"content\": \"Танилцуулга\"\n}"
+              "raw": "{\n  \"title\": \"Оршил\",\n  \"position\": 1,\n  \"durationMin\": 15,\n  \"rating\": 5,\n  \"content\": \"Танилцуулга\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/courses/{{courseId}}/lessons",
@@ -1287,7 +1353,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Оршил\",\n  \"position\": 2,\n  \"durationMin\": 10\n}"
+              "raw": "{\n  \"title\": \"Оршил\",\n  \"position\": 2,\n  \"durationMin\": 10,\n  \"rating\": 4\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/courses/{{courseId}}/lessons",
@@ -1412,6 +1478,120 @@
           }
         },
         {
+          "name": "Үнэлгээгээр эрэмбэлэх",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/1/lessons?sort=rating&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "lessons"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "rating"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[400] rating=7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/lessons/{{lessonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                "{{lessonId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[400] rating байхгүй",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Шинэ\",\n  \"position\": 3,\n  \"durationMin\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{courseId}}/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "{{courseId}}",
+                "lessons"
+              ]
+            }
+          }
+        },
+        {
           "name": "[404] Байхгүй курст хичээл",
           "event": [
             {
@@ -1434,7 +1614,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Х\",\n  \"position\": 1,\n  \"durationMin\": 5\n}"
+              "raw": "{\n  \"title\": \"Х\",\n  \"position\": 1,\n  \"durationMin\": 5,\n  \"rating\": 3\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/courses/99999/lessons",
