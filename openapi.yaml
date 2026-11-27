@@ -237,6 +237,10 @@ paths:
         - name: isPublished
           in: query
           schema: { type: string, enum: ["true", "false"] }
+        - name: minRating
+          in: query
+          description: "Нэмэлт: хичээлүүдийн дундаж үнэлгээ энэ утгаас багагүй курсууд (1–5, бутархай болно)"
+          schema: { type: number, minimum: 1, maximum: 5, example: 4 }
         - name: sort
           in: query
           schema: { type: string, enum: [title, year, durationMin, createdAt], default: createdAt }
@@ -279,7 +283,7 @@ paths:
       - $ref: "#/components/parameters/id"
     get:
       tags: [Courses]
-      summary: Нэг курс (ангилал, багш, хичээлийн тоотой)
+      summary: Нэг курс (ангилал, багш, хичээлийн тоо, дундаж үнэлгээтэй)
       responses:
         "200":
           description: Амжилттай
@@ -318,11 +322,11 @@ paths:
       - $ref: "#/components/parameters/id"
     get:
       tags: [Lessons]
-      summary: Курсийн хичээлүүд (хуудаслалт, position эсвэл createdAt-аар эрэмбэлнэ)
+      summary: Курсийн хичээлүүд (хуудаслалт, position, rating эсвэл createdAt-аар эрэмбэлнэ)
       parameters:
         - name: sort
           in: query
-          schema: { type: string, enum: [position, createdAt], default: position }
+          schema: { type: string, enum: [position, rating, createdAt], default: position }
         - name: order
           in: query
           schema: { type: string, enum: [asc, desc], default: asc }
@@ -344,7 +348,7 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/LessonInput" }
-            example: { title: "Нэмэлт дасгал", position: 4, durationMin: 25, content: "Давтлагын даалгавар." }
+            example: { title: "Нэмэлт дасгал", position: 4, durationMin: 25, rating: 5, content: "Давтлагын даалгавар." }
       responses:
         "201":
           description: Үүссэн
@@ -366,7 +370,7 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/LessonPatch" }
-            example: { durationMin: 35 }
+            example: { durationMin: 35, rating: 4 }
       responses:
         "200":
           description: Засагдсан
@@ -520,6 +524,7 @@ components:
           properties:
             lessonCount: { type: integer, example: 3 }
             totalLessonMin: { type: integer, example: 75 }
+            avgRating: { type: number, nullable: true, example: 4.33, description: Хичээлүүдийн дундаж үнэлгээ (хичээлгүй бол null) }
     CourseInput:
       type: object
       additionalProperties: false
@@ -556,17 +561,19 @@ components:
         title: { type: string, example: "Хувьсагч ба өгөгдлийн төрөл" }
         position: { type: integer, example: 1 }
         durationMin: { type: integer, example: 30 }
+        rating: { type: integer, minimum: 1, maximum: 5, example: 4 }
         content: { type: string, nullable: true }
         courseId: { type: integer, example: 1 }
         createdAt: { type: string, format: date-time }
     LessonInput:
       type: object
       additionalProperties: false
-      required: [title, position, durationMin]
+      required: [title, position, durationMin, rating]
       properties:
         title: { type: string }
         position: { type: integer, minimum: 1, maximum: 1000 }
         durationMin: { type: integer, minimum: 1, maximum: 1000 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
         content: { type: string, nullable: true }
     LessonPatch:
       type: object
@@ -575,6 +582,7 @@ components:
         title: { type: string }
         position: { type: integer, minimum: 1, maximum: 1000 }
         durationMin: { type: integer, minimum: 1, maximum: 1000 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
         content: { type: string, nullable: true }
     LessonList:
       type: object
