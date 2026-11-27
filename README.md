@@ -35,7 +35,7 @@ npm run dev                   # http://localhost:3000
 
 - Swagger: <http://localhost:3000/docs>
 - Health: <http://localhost:3000/health> → `{ "status": "ok" }`
-- Postman: `postman_collection.json`-г import хийгээд **Run collection** (47 хүсэлт, 22 нь алдааны тохиолдол). Ажиллуулахын өмнө `npm run seed` хий.
+- Postman: `postman_collection.json`-г import хийгээд **Run collection** (52 хүсэлт, 25 нь алдааны тохиолдол). Ажиллуулахын өмнө `npm run seed` хий.
 
 `npm run seed`-ийг хэдэн ч удаа ажиллуулж болно: хүснэгтүүдийг `TRUNCATE ... RESTART IDENTITY` хийгээд дахин дүүргэдэг тул id-ууд үргэлж 1-ээс эхэлнэ.
 
@@ -88,6 +88,7 @@ openapi.yaml, postman_collection.json
 | `order` | `asc` / `desc` (анхдагч `desc`) |
 | `page` | ≥ 1 (анхдагч 1) |
 | `limit` | 1–50 (анхдагч 10) |
+| `minRating` | **Нэмэлт.** 1–5 тоо (3.5 гэх мэт бутархай болно). Хичээлүүдийн дундаж үнэлгээ энэ утгаас багагүй курсууд |
 
 Хариу: `{ data: [...], meta: { page, limit, total, pages } }`. `total` нь шүүлтүүрийн дараах тоо. Бусад жагсаалт ч яг ийм хэлбэртэй.
 
@@ -98,16 +99,22 @@ openapi.yaml, postman_collection.json
 | Кино | Онлайн сургалт |
 |---|---|
 | `Movie.isShowing` | `Course.isPublished` |
-| `Review.rating` (1–5) | `Lesson.position` (1–1000), `Lesson.durationMin` (1–1000) |
+| `Review.rating` (1–5) | `Lesson.rating` (1–5), мөн `Lesson.position`, `Lesson.durationMin` |
 | `Review.authorName`, `@@unique([movieId, authorName])` | `Lesson.title`, `@@unique([courseId, title])` |
-| `/movies/:id/reviews` — `rating`/`createdAt`-аар эрэмбэ | `/courses/:id/lessons` — `position`/`createdAt`-аар эрэмбэ (анхдагч `position asc`) |
-| `GET /movies/:id` — сэтгэгдлийн тоо | `GET /courses/:id` — `lessonCount` болон `totalLessonMin` (Prisma `aggregate _sum`) |
+| `/movies/:id/reviews` — `rating`/`createdAt`-аар эрэмбэ | `/courses/:id/lessons` — `position`/`rating`/`createdAt`-аар эрэмбэ (анхдагч `position asc`) |
+| `GET /movies/:id` — сэтгэгдлийн тоо | `GET /courses/:id` — `lessonCount`, `totalLessonMin`, `avgRating` |
+
+## Нэмэлт даалгавар (+5)
+
+- **`GET /courses/:id` → `avgRating`.** `prisma.lesson.aggregate({ _avg: { rating: true } })`-ээр курсийн хичээлүүдийн дундаж үнэлгээг тооцож, 2 оронтой бутархай болгож буцаана. Хичээлгүй курст `null`.
+- **`GET /courses?minRating=4`.** Prisma-ийн `where` дотор aggregate (дундаж) ашиглаж болдоггүй. Тиймээс эхлээд `prisma.lesson.groupBy({ by: ["courseId"], having: { rating: { _avg: { gte: 4 } } } })`-ээр дундаж нь 4-өөс багагүй курсуудын id-г олоод, дараа нь `where.id = { in: [...] }` гэж бусад шүүлтүүртэй хамт хэрэглэнэ. Тиймээс `total` нь бусад шүүлтүүрийнх шиг зөв тоологдоно.
+- `rating` талбарыг нэмэх migration: хүснэгтэд өгөгдөл байсан тул эхлээд `DEFAULT 5`-аар нэмээд, дараа нь default-ийг авсан (`prisma/migrations/*_add_lesson_rating`).
 
 ## Мэдэж байгаа дутагдал
 
 - Нэвтрэлт (auth) байхгүй — хэн ч өгөгдөл өөрчилж чадна.
 - `position` давтагдахыг хориглоогүй (зөвхөн нэр давтагдахгүй). Хичээлийн дарааллыг автоматаар зохицуулдаггүй.
-- Нэмэлт оноо (дундаж үнэлгээ, `?minRating`) сэдэвт үнэлгээ талбар байхгүй тул хийгээгүй.
+- `?minRating` ашиглахад нэг ч хичээлгүй курс үр дүнд орохгүй (дундаж үнэлгээ нь тодорхойгүй).
 - `Course.durationMin` нь хичээлүүдийн нийлбэртэй автоматаар уялдахгүй (`totalLessonMin`-ийг тусад нь тооцдог).
 - Автомат тест (Jest гэх мэт) байхгүй, Postman collection-оор шалгадаг.
 - Unknown query параметр (`?foo=1`)-ийг алдаа гэж үзэхгүй, үл тоомсорлоно.
