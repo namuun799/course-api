@@ -22,6 +22,12 @@ const PORT = process.env.PORT || 3000;
 app.use(logger);
 app.use(express.json());
 
+// "/docs" (сүүлдээ / гүй) хаягаар орвол Swagger-ийн css/js файлууд "/swagger-ui.css" гэж
+// буруу замаар ачаалагдаж 404 болдог. Тиймээс заавал "/docs/" руу шилжүүлнэ.
+app.use("/docs", (req, res, next) => {
+  if (req.originalUrl === "/docs") return res.redirect(301, "/docs/");
+  next();
+});
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(spec));
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
