@@ -8,6 +8,7 @@ const INT_MAX = 2147483647;
 const text = (max) => (v) => {
   if (typeof v !== "string") return "текст байх ёстой";
   if (v.trim() === "") return "хоосон эсвэл зөвхөн зайтай байж болохгүй";
+  if (v.includes("\0")) return "буруу тэмдэгт агуулсан байна"; // PostgreSQL \0 хүлээж авдаггүй
   if (v.trim().length > max) return `${max} тэмдэгтээс урт байж болохгүй`;
   return null;
 };

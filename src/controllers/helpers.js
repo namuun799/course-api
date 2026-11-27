@@ -51,6 +51,8 @@ export function queryString(query, name) {
   const v = single(query, name);
   if (v === undefined) return undefined;
   if (v.trim() === "") throw httpError(400, `${name} хоосон байж болохгүй`, name);
+  // PostgreSQL текстэд \0 тэмдэгт хадгалж/хайж чаддаггүй
+  if (v.includes("\0")) throw httpError(400, `${name} буруу тэмдэгт агуулсан байна`, name);
   return v.trim();
 }
 
