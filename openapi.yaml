@@ -1,0 +1,583 @@
+openapi: 3.0.3
+info:
+  title: Course API — Онлайн сургалт
+  version: 1.0.0
+  description: |
+    BED411 бие даалт. Category (A), Instructor (D), Course (B), Lesson (C).
+    Бүх алдаа `{ "message": "...", "field": "..." }` хэлбэртэй. `field` нь зөвхөн талбартай холбоотой алдаанд байна.
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Categories
+    description: Ангилал (A)
+  - name: Instructors
+    description: Багш (D)
+  - name: Courses
+    description: Сургалт (B)
+  - name: Lessons
+    description: Хичээл (C)
+
+paths:
+  # ---------------- Categories ----------------
+  /categories:
+    get:
+      tags: [Categories]
+      summary: Ангиллын жагсаалт (хуудаслалттай)
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Categories]
+      summary: Ангилал нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryInput" }
+            example: { name: "Хөгжим" }
+      responses:
+        "201":
+          description: Үүссэн
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      tags: [Categories]
+      summary: Нэг ангилал (курсийн тоотой)
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Category"
+                  - type: object
+                    properties:
+                      courseCount: { type: integer, example: 8 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Categories]
+      summary: Ангилал засах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryPatch" }
+            example: { name: "Вэб програмчлал" }
+      responses:
+        "200":
+          description: Засагдсан
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Categories]
+      summary: Ангилал устгах (курстай бол 409)
+      responses:
+        "204": { description: Устгагдсан }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /categories/{id}/courses:
+    get:
+      tags: [Categories]
+      summary: Тухайн ангиллын курсууд (хуудаслалттай)
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------- Instructors ----------------
+  /instructors:
+    get:
+      tags: [Instructors]
+      summary: Багшийн жагсаалт (хуудаслалттай)
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstructorList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Instructors]
+      summary: Багш нэмэх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InstructorInput" }
+            example: { name: "Оюунчимэг Баярсайхан", birthYear: 1988 }
+      responses:
+        "201":
+          description: Үүссэн
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Instructor" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /instructors/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      tags: [Instructors]
+      summary: Нэг багш (курсийн тоотой)
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Instructor"
+                  - type: object
+                    properties:
+                      courseCount: { type: integer, example: 3 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Instructors]
+      summary: Багш засах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InstructorPatch" }
+            example: { birthYear: 1986 }
+      responses:
+        "200":
+          description: Засагдсан
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Instructor" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Instructors]
+      summary: Багш устгах (курсууд үлдэж, instructorId нь null болно)
+      responses:
+        "204": { description: Устгагдсан }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /instructors/{id}/courses:
+    get:
+      tags: [Instructors]
+      summary: Тухайн багшийн курсууд (хуудаслалттай)
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------- Courses ----------------
+  /courses:
+    get:
+      tags: [Courses]
+      summary: Курсийн жагсаалт — шүүлтүүр, эрэмбэ, хуудаслалт
+      description: Параметрүүдийг хамт хэрэглэж болно. Буруу утганд 400 буцаана.
+      parameters:
+        - name: q
+          in: query
+          description: title эсвэл description-д орсон (том, жижиг үсэг ялгахгүй)
+          schema: { type: string, example: python }
+        - name: categoryId
+          in: query
+          schema: { type: integer, minimum: 1, example: 1 }
+        - name: instructorId
+          in: query
+          schema: { type: integer, minimum: 1, example: 1 }
+        - name: hasInstructor
+          in: query
+          description: false бол багшгүй курсууд
+          schema: { type: string, enum: ["true", "false"] }
+        - name: minYear
+          in: query
+          schema: { type: integer, example: 2020 }
+        - name: maxYear
+          in: query
+          description: minYear нь maxYear-ээс их бол 400
+          schema: { type: integer, example: 2024 }
+        - name: isPublished
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [title, year, durationMin, createdAt], default: createdAt }
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Courses]
+      summary: Курс нэмэх (байхгүй categoryId, instructorId бол 400)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseInput" }
+            example:
+              title: "Docker ба DevOps"
+              year: 2025
+              durationMin: 420
+              description: "Container, image, docker compose."
+              isPublished: true
+              categoryId: 1
+              instructorId: 4
+      responses:
+        "201":
+          description: Үүссэн
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Course" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /courses/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      tags: [Courses]
+      summary: Нэг курс (ангилал, багш, хичээлийн тоотой)
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CourseDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Courses]
+      summary: Курс засах (ирсэн талбарыг л шалгана)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoursePatch" }
+            example: { isPublished: false, instructorId: null }
+      responses:
+        "200":
+          description: Засагдсан
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Course" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Courses]
+      summary: Курс устгах (хичээлүүд нь хамт устна)
+      responses:
+        "204": { description: Устгагдсан }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------- Lessons ----------------
+  /courses/{id}/lessons:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    get:
+      tags: [Lessons]
+      summary: Курсийн хичээлүүд (хуудаслалт, position эсвэл createdAt-аар эрэмбэлнэ)
+      parameters:
+        - name: sort
+          in: query
+          schema: { type: string, enum: [position, createdAt], default: position }
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LessonList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Lessons]
+      summary: Курст хичээл нэмэх (ижил нэртэй хичээл байвал 409)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LessonInput" }
+            example: { title: "Нэмэлт дасгал", position: 4, durationMin: 25, content: "Давтлагын даалгавар." }
+      responses:
+        "201":
+          description: Үүссэн
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lesson" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /lessons/{id}:
+    parameters:
+      - $ref: "#/components/parameters/id"
+    patch:
+      tags: [Lessons]
+      summary: Хичээл засах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LessonPatch" }
+            example: { durationMin: 35 }
+      responses:
+        "200":
+          description: Засагдсан
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lesson" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Lessons]
+      summary: Хичээл устгах
+      responses:
+        "204": { description: Устгагдсан }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Бүхэл тоо биш бол 400
+      schema: { type: integer, minimum: 1, example: 1 }
+    page:
+      name: page
+      in: query
+      description: Хуудасны дугаар (1-ээс бага бол 400)
+      schema: { type: integer, minimum: 1, default: 1 }
+    limit:
+      name: limit
+      in: query
+      description: Нэг хуудсанд (1–50-аас гадуур бол 400)
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+    order:
+      name: order
+      in: query
+      schema: { type: string, enum: [asc, desc], default: desc }
+
+  responses:
+    BadRequest:
+      description: Буруу хүсэлт
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { message: "limit 1-ээс 50 хооронд байх ёстой", field: "limit" }
+    NotFound:
+      description: Олдсонгүй
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { message: "Бичлэг олдсонгүй" }
+    Conflict:
+      description: Зөрчил (давхцал эсвэл холбоотой бичлэг байна)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { message: "Ийм утгатай бичлэг аль хэдийн байна (name)", field: "name" }
+
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        field: { type: string, description: Зөвхөн талбартай холбоотой алдаанд }
+
+    Meta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 10 }
+        total: { type: integer, example: 25 }
+        pages: { type: integer, example: 3 }
+
+    Category:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: "Програмчлал" }
+        createdAt: { type: string, format: date-time }
+    CategoryInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, example: "Хөгжим" }
+    CategoryPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+    CategoryList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Category" } }
+        meta: { $ref: "#/components/schemas/Meta" }
+
+    Instructor:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: "Батболд Ганзориг" }
+        birthYear: { type: integer, nullable: true, example: 1985 }
+        createdAt: { type: string, format: date-time }
+    InstructorInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string }
+        birthYear: { type: integer, nullable: true, minimum: 1900 }
+    InstructorPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        birthYear: { type: integer, nullable: true, minimum: 1900 }
+    InstructorList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Instructor" } }
+        meta: { $ref: "#/components/schemas/Meta" }
+
+    Course:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: "JavaScript эхлэгчдэд" }
+        year: { type: integer, example: 2021 }
+        durationMin: { type: integer, example: 540 }
+        description: { type: string, nullable: true }
+        isPublished: { type: boolean, example: true }
+        createdAt: { type: string, format: date-time }
+        categoryId: { type: integer, example: 1 }
+        instructorId: { type: integer, nullable: true, example: 1 }
+        category:
+          type: object
+          properties:
+            id: { type: integer }
+            name: { type: string }
+        instructor:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            name: { type: string }
+    CourseDetail:
+      allOf:
+        - $ref: "#/components/schemas/Course"
+        - type: object
+          properties:
+            lessonCount: { type: integer, example: 3 }
+            totalLessonMin: { type: integer, example: 75 }
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required: [title, year, durationMin, categoryId]
+      properties:
+        title: { type: string }
+        year: { type: integer, minimum: 1900 }
+        durationMin: { type: integer, minimum: 1 }
+        description: { type: string, nullable: true }
+        isPublished: { type: boolean, default: false }
+        categoryId: { type: integer, minimum: 1 }
+        instructorId: { type: integer, nullable: true, minimum: 1 }
+    CoursePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string }
+        year: { type: integer, minimum: 1900 }
+        durationMin: { type: integer, minimum: 1 }
+        description: { type: string, nullable: true }
+        isPublished: { type: boolean }
+        categoryId: { type: integer, minimum: 1 }
+        instructorId: { type: integer, nullable: true, minimum: 1 }
+    CourseList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Course" } }
+        meta: { $ref: "#/components/schemas/Meta" }
+
+    Lesson:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: "Хувьсагч ба өгөгдлийн төрөл" }
+        position: { type: integer, example: 1 }
+        durationMin: { type: integer, example: 30 }
+        content: { type: string, nullable: true }
+        courseId: { type: integer, example: 1 }
+        createdAt: { type: string, format: date-time }
+    LessonInput:
+      type: object
+      additionalProperties: false
+      required: [title, position, durationMin]
+      properties:
+        title: { type: string }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        durationMin: { type: integer, minimum: 1, maximum: 1000 }
+        content: { type: string, nullable: true }
+    LessonPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string }
+        position: { type: integer, minimum: 1, maximum: 1000 }
+        durationMin: { type: integer, minimum: 1, maximum: 1000 }
+        content: { type: string, nullable: true }
+    LessonList:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Lesson" } }
+        meta: { $ref: "#/components/schemas/Meta" }
