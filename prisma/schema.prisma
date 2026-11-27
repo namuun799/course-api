@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A — Ангилал
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  courses Course[]
+}
+
+// D — Багш
+model Instructor {
+  id        Int      @id @default(autoincrement())
+  name      String
+  birthYear Int?
+  createdAt DateTime @default(now())
+
+  courses Course[]
+}
+
+// B — Сургалт (хоёр foreign key)
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  year        Int
+  durationMin Int
+  description String?
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  // Курстай ангиллыг устгахыг хориглоно -> 409
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  // Багш устахад курс үлдэж, instructorId нь NULL болно
+  instructorId Int?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id], onDelete: SetNull)
+
+  lessons Lesson[]
+}
+
+// C — Хичээл
+model Lesson {
+  id          Int      @id @default(autoincrement())
+  title       String
+  position    Int
+  durationMin Int
+  content     String?
+  createdAt   DateTime @default(now())
+
+  // Курс устахад хичээлүүд хамт устна
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  // Нэг курст ижил нэртэй хичээл хоёр удаа байж болохгүй -> 409
+  @@unique([courseId, title])
+}
