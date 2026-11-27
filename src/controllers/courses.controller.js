@@ -28,8 +28,20 @@ async function checkRefs({ categoryId, instructorId }) {
   }
 }
 
+// ?minRating=4 — 1-ээс 5 хүртэлх тоо (3.5 гэх мэт бутархай болно)
+function queryRating(query, name) {
+  const v = query[name];
+  if (v === undefined) return undefined;
+  if (typeof v !== "string" || !/^\d+(\.\d+)?$/.test(v)) {
+    throw httpError(400, `${name} 1-ээс 5 хүртэлх тоо байх ёстой`, name);
+  }
+  const n = Number(v);
+  if (n < 1 || n > 5) throw httpError(400, `${name} 1-ээс 5 хүртэлх тоо байх ёстой`, name);
+  return n;
+}
+
 // GET /courses-ийн шүүлтүүр. Буруу утга бүрд 400
-function buildWhere(query) {
+async function buildWhere(query) {
   const where = {};
 
   const q = queryString(query, "q");
@@ -66,12 +78,25 @@ function buildWhere(query) {
   const isPublished = queryBool(query, "isPublished");
   if (isPublished !== undefined) where.isPublished = isPublished;
 
+  // Нэмэлт: хичээлүүдийн дундаж үнэлгээ minRating-ээс багагүй курсууд.
+  // Prisma-ийн where дотор aggregate ашиглаж болдоггүй тул эхлээд groupBy + having-ээр
+  // тохирох courseId-уудыг олоод, дараа нь id: { in: [...] } гэж шүүнэ.
+  const minRating = queryRating(query, "minRating");
+  if (minRating !== undefined) {
+    const groups = await prisma.lesson.groupBy({
+      by: ["courseId"],
+      _avg: { rating: true },
+      having: { rating: { _avg: { gte: minRating } } },
+    });
+    where.id = { in: groups.map((g) => g.courseId) };
+  }
+
   return where;
 }
 
 // GET /courses
 export async function list(req, res) {
-  const where = buildWhere(req.query);
+  const where = await buildWhere(req.query);
   const orderBy = parseSort(req.query, ["title", "year", "durationMin", "createdAt"], "createdAt");
   const { page, limit, skip } = parsePagination(req.query);
 
@@ -82,7 +107,7 @@ export async function list(req, res) {
   res.json(paginated(data, total, page, limit));
 }
 
-// GET /courses/:id — ангилал, багш, хичээлийн тоо, хичээлүүдийн нийт хугацаатай
+// GET /courses/:id — ангилал, багш, хичээлийн тоо, нийт хугацаа, дундаж үнэлгээтэй
 export async function getOne(req, res) {
   const id = parseId(req.params.id);
   const course = await prisma.course.findUnique({
@@ -91,10 +116,21 @@ export async function getOne(req, res) {
   });
   if (!course) throw httpError(404, "Курс олдсонгүй");
 
-  const agg = await prisma.lesson.aggregate({ where: { courseId: id }, _sum: { durationMin: true } });
+  // aggregate: нэг query-гээр нийлбэр (_sum) болон дундаж (_avg)-ийг тооцно
+  const agg = await prisma.lesson.aggregate({
+    where: { courseId: id },
+    _sum: { durationMin: true },
+    _avg: { rating: true },
+  });
+  const avg = agg._avg.rating; // хичээлгүй бол null
 
   const { _count, ...rest } = course;
-  res.json({ ...rest, lessonCount: _count.lessons, totalLessonMin: agg._sum.durationMin ?? 0 });
+  res.json({
+    ...rest,
+    lessonCount: _count.lessons,
+    totalLessonMin: agg._sum.durationMin ?? 0,
+    avgRating: avg === null ? null : Math.round(avg * 100) / 100,
+  });
 }
 
 // POST /courses — байхгүй categoryId, instructorId бол 400

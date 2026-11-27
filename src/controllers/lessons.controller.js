@@ -6,10 +6,10 @@ async function findCourseOr404(id) {
   if (!course) throw httpError(404, "Курс олдсонгүй");
 }
 
-// GET /courses/:id/lessons — хуудаслалт, position эсвэл createdAt-аар эрэмбэлнэ
+// GET /courses/:id/lessons — хуудаслалт, position, rating эсвэл createdAt-аар эрэмбэлнэ
 export async function listForCourse(req, res) {
   const courseId = parseId(req.params.id);
-  const orderBy = parseSort(req.query, ["position", "createdAt"], "position", "asc");
+  const orderBy = parseSort(req.query, ["position", "rating", "createdAt"], "position", "asc");
   const { page, limit, skip } = parsePagination(req.query);
   await findCourseOr404(courseId);
 

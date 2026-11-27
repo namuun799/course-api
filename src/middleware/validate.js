@@ -44,6 +44,7 @@ export const rules = {
     title: { check: text(200), required: true },
     position: { check: int(1, 1000), required: true },
     durationMin: { check: int(1, 1000), required: true },
+    rating: { check: int(1, 5), required: true },
     content: { check: text(5000), nullable: true },
   },
 };
